@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+data/
+workspace/
+.terraform/
+*.tfstate*
+*.tfplan
+labs/ansible/generated.conf
+.env
+*.pem
+
+.venv/

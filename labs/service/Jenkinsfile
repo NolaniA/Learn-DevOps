@@ -1,0 +1,12 @@
+pipeline {
+    agent any
+    stages {
+        stage('Unit test') {
+            steps { dir('labs/service') { sh 'python -m unittest discover -v' } }
+        }
+        stage('Package check') {
+            steps { dir('labs/service') { sh 'python -m py_compile app.py' } }
+        }
+    }
+    post { always { echo 'Inspect the stage results before promotion.' } }
+}

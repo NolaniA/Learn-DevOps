@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: devops-course, namespace: argocd}
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR_USERNAME/devops-zero-to-hero.git
+    targetRevision: main
+    path: labs/gitops/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: devops-gitops
+  syncPolicy:
+    syncOptions: [CreateNamespace=true]

@@ -1,0 +1,8 @@
+groups:
+  - name: lab
+    rules:
+      - alert: AppDown
+        expr: up{job="app"} == 0
+        for: 20s
+        labels: {severity: warning}
+        annotations: {summary: 'Lab application is down', runbook: 'Inspect Compose status and app logs'}

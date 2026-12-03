@@ -1,0 +1,9 @@
+- name: Configure local sandbox
+  hosts: lab
+  gather_facts: false
+  tasks:
+    - name: Write deterministic config
+      ansible.builtin.copy:
+        content: "environment=development\nport=8000\n"
+        dest: "{{ playbook_dir }}/generated.conf"
+        mode: '0644'

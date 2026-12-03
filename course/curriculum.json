@@ -1,0 +1,1279 @@
+{
+  "levels": [
+    {
+      "id": 0,
+      "title": "Foundation",
+      "description": "พื้นฐานระบบและการเขียนสคริปต์"
+    },
+    {
+      "id": 1,
+      "title": "Junior DevOps",
+      "description": "สร้างและส่งมอบซอฟต์แวร์"
+    },
+    {
+      "id": 2,
+      "title": "Intermediate DevOps",
+      "description": "จัดการ infrastructure และ orchestration"
+    },
+    {
+      "id": 3,
+      "title": "Advanced DevOps",
+      "description": "ความปลอดภัยและ reliability"
+    },
+    {
+      "id": 4,
+      "title": "Expert",
+      "description": "ออกแบบและรับมือ production"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "01",
+      "level": 0,
+      "title": "DevOps & SDLC",
+      "tools": "Git, Python",
+      "source": "https://dora.dev/",
+      "concept": "DevOps คือการร่วมรับผิดชอบการส่งมอบและการปฏิบัติการ ไม่ใช่เพียงการใช้เครื่องมือ CI/CD. Feedback loop จาก production ช่วยลดความเสี่ยง.",
+      "challenge": "วาด flow ตั้งแต่ commit จน rollback และระบุเจ้าของแต่ละขั้น",
+      "steps": [
+        {
+          "title": "สำรวจระบบตัวอย่าง",
+          "body": "เปิด labs/service แล้วสำรวจ source และ test. แยก build, test, deploy, operate ออกจากกัน",
+          "command": "cd labs/service\npython -m unittest discover -v",
+          "expected": "test ผ่านทั้งหมด",
+          "question": "ขั้นตอนไหนควรหยุด deployment เมื่อ test ล้มเหลว?",
+          "options": [
+            "DNS",
+            "Dashboard",
+            "CI quality gate"
+          ],
+          "answer": 2,
+          "explanation": "CI ต้องไม่ส่ง artifact ที่ไม่ผ่านเงื่อนไข"
+        },
+        {
+          "title": "สร้าง feedback loop",
+          "body": "เขียน flow ลงใน workspace/devops-flow.md ระบุ commit, test, build, deploy, monitor และ rollback",
+          "command": "mkdir -p workspace\nprintf \"commit > test > build > deploy > monitor > rollback\\n\" > workspace/devops-flow.md",
+          "expected": "มี flow และเพิ่มผู้รับผิดชอบในไฟล์ด้วยตนเอง",
+          "question": "การ monitor ควรอยู่ส่วนใด?",
+          "options": [
+            "ไม่จำเป็น",
+            "ก่อน commit เท่านั้น",
+            "หลัง deploy และตลอดการใช้งาน"
+          ],
+          "answer": 2,
+          "explanation": "ข้อมูล runtime เป็น feedback สำหรับการปรับปรุง"
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "level": 0,
+      "title": "Linux CLI & Filesystem",
+      "tools": "Bash, GNU coreutils",
+      "source": "https://www.gnu.org/software/coreutils/manual/",
+      "concept": "Linux จัดการทุกอย่างผ่านไฟล์และ process; path, pipe และ exit code เป็นพื้นฐาน automation.",
+      "challenge": "ค้น log error และสรุปจำนวนโดยไม่เปิด editor",
+      "steps": [
+        {
+          "title": "จัดการไฟล์",
+          "body": "สร้าง sandbox ใน repository ไม่ใช้ sudo",
+          "command": "mkdir -p workspace/linux\ncd workspace/linux\nprintf \"INFO ok\\nERROR timeout\\nERROR dns\\n\" > app.log\nls -la",
+          "expected": "app.log อยู่ใน workspace/linux",
+          "question": "คำสั่งใดแสดง current directory?",
+          "options": [
+            "grep",
+            "pwd",
+            "mkdir"
+          ],
+          "answer": 1,
+          "explanation": "pwd แสดง working directory"
+        },
+        {
+          "title": "ค้นและกรอง",
+          "body": "ใช้ pipe ส่งผลจาก grep ไปนับบรรทัด",
+          "command": "cd workspace/linux\ngrep ERROR app.log | wc -l\ngrep -n ERROR app.log",
+          "expected": "จำนวน ERROR = 2 และบรรทัด 2,3",
+          "question": "pipe ทำอะไร?",
+          "options": [
+            "ลบไฟล์",
+            "ส่ง stdout ไป stdin ของคำสั่งถัดไป",
+            "เปลี่ยน owner"
+          ],
+          "answer": 1,
+          "explanation": "pipe ประกอบคำสั่งให้เป็น data pipeline"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "level": 0,
+      "title": "Linux Permissions & Processes",
+      "tools": "chmod, ps, kill",
+      "source": "https://www.gnu.org/software/coreutils/manual/html_node/File-permissions.html",
+      "concept": "Permission มี read/write/execute แยก owner/group/others; process มี PID และ signal.",
+      "challenge": "สร้างไฟล์ private และหยุดเฉพาะ process ที่ตัวเองเปิด",
+      "steps": [
+        {
+          "title": "Least privilege",
+          "body": "สร้างไฟล์จำลอง secret โดยไม่ใช้ credential จริง",
+          "command": "mkdir -p workspace/linux\ncd workspace/linux\ntouch secret-demo\nchmod 600 secret-demo\nls -l secret-demo",
+          "expected": "permission -rw-------",
+          "question": "chmod 600 อนุญาตอะไร?",
+          "options": [
+            "ทุกคนเขียน",
+            "owner อ่านและเขียน",
+            "group execute"
+          ],
+          "answer": 1,
+          "explanation": "6 คือ read + write สำหรับ owner"
+        },
+        {
+          "title": "Process lifecycle",
+          "body": "เปิด sleep เป็น background แล้วหยุดด้วย SIGTERM",
+          "command": "sleep 120 &\nPID=$!\nps -p \"$PID\"\nkill \"$PID\"\nwait \"$PID\" || true",
+          "expected": "พบ PID ก่อน kill และ process สิ้นสุด",
+          "question": "ควรใช้ signal ใดก่อน SIGKILL?",
+          "options": [
+            "SIGSTOP",
+            "SIGKILL",
+            "SIGTERM"
+          ],
+          "answer": 2,
+          "explanation": "SIGTERM เปิดโอกาสให้ process cleanup"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "level": 0,
+      "title": "Networking, DNS, HTTP & TLS",
+      "tools": "curl, Python, dig",
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+      "concept": "TCP/IP, port, DNS, HTTP status และ TLS เป็นเส้นทางหลักของ request.",
+      "challenge": "แยกปัญหา connection refused จาก HTTP 404",
+      "steps": [
+        {
+          "title": "เปิด HTTP service",
+          "body": "Terminal A เปิด server; Terminal B ส่ง request; Ctrl+C เพื่อหยุดเมื่อจบ",
+          "command": "cd labs/service\npython app.py\n# Terminal B\ncurl -i http://127.0.0.1:8000/health",
+          "expected": "HTTP 200 และ status ok",
+          "question": "HTTP 404 แสดงว่าอะไร?",
+          "options": [
+            "HTTP server ตอบแต่ไม่พบ resource",
+            "DNS ล้มเหลวเสมอ",
+            "TCP เชื่อมไม่ได้"
+          ],
+          "answer": 0,
+          "explanation": "404 คือ response จาก application/server"
+        },
+        {
+          "title": "วิเคราะห์ failure",
+          "body": "ทดลอง URL ผิด path และ port ที่ไม่มี service. ตรวจ DNS ของ example.com หาก online",
+          "command": "curl -i http://127.0.0.1:8000/missing\ncurl --max-time 3 http://127.0.0.1:65534/\ngetent hosts example.com",
+          "expected": "404 ต่างจาก connection error; DNS อาจต้องใช้อินเทอร์เน็ต",
+          "question": "TLS มีประโยชน์หลักอะไร?",
+          "options": [
+            "ทดแทน DNS",
+            "เพิ่ม CPU",
+            "เข้ารหัสและตรวจสอบ peer ตาม certificate"
+          ],
+          "answer": 2,
+          "explanation": "TLS ปกป้องข้อมูลระหว่างส่งและยืนยันตัวตนเมื่อ verify certificate"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "level": 0,
+      "title": "Git & Collaboration",
+      "tools": "Git, GitHub",
+      "source": "https://git-scm.com/book/en/v2",
+      "concept": "Git เป็น distributed version control; branch, commit และ merge ช่วยให้การเปลี่ยนแปลงตรวจสอบย้อนหลังได้.",
+      "challenge": "สร้าง branch, merge และ revert ใน repo ทดลองแยกจากคอร์ส",
+      "steps": [
+        {
+          "title": "สร้าง repo ทดลอง",
+          "body": "ใช้ workspace ไม่แก้ repository หลัก",
+          "command": "mkdir -p workspace/git-lab\ncd workspace/git-lab\ngit init -b main\ngit config user.name Learner\ngit config user.email learner@example.invalid\necho v1 > version.txt\ngit add version.txt\ngit commit -m \"initial\"",
+          "expected": "git log --oneline มี initial",
+          "question": "git add ทำอะไร?",
+          "options": [
+            "ลบ commit",
+            "push ขึ้น remote",
+            "stage changes"
+          ],
+          "answer": 2,
+          "explanation": "git add เตรียม snapshot สำหรับ commit"
+        },
+        {
+          "title": "Branch และ revert",
+          "body": "สร้าง feature, merge แล้วคืนการเปลี่ยนแปลงด้วย commit ใหม่",
+          "command": "cd workspace/git-lab\ngit switch -c feature\necho v2 > version.txt\ngit commit -am \"feature\"\ngit switch main\ngit merge --no-ff feature -m \"merge feature\"\ngit revert -m 1 HEAD --no-edit\ncat version.txt",
+          "expected": "version.txt กลับเป็น v1",
+          "question": "git revert ต่างจาก reset อย่างไร?",
+          "options": [
+            "สร้าง commit ชดเชย",
+            "ลบ remote",
+            "เปลี่ยน DNS"
+          ],
+          "answer": 0,
+          "explanation": "revert เหมาะกับ shared history เพราะไม่ rewrite"
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "level": 0,
+      "title": "Bash Automation",
+      "tools": "Bash",
+      "source": "https://www.gnu.org/software/bash/manual/",
+      "concept": "สคริปต์ควรมี input validation, exit code, quoting และ failure handling.",
+      "challenge": "เขียน health check ที่ CI ใช้เป็น gate ได้",
+      "steps": [
+        {
+          "title": "Exit codes",
+          "body": "รัน starter script ขณะ service เปิดอยู่ (Terminal A: cd labs/service && python app.py; Terminal B: รันคำสั่งจาก repo root)",
+          "command": "bash labs/scripts/healthcheck.sh http://127.0.0.1:8000/health\necho $?",
+          "expected": "0 เมื่อ service ตอบ 200",
+          "question": "exit code ใดหมายถึงสำเร็จตาม convention?",
+          "options": [
+            "1",
+            "0",
+            "127"
+          ],
+          "answer": 1,
+          "explanation": "shell ใช้ 0 แสดงความสำเร็จ"
+        },
+        {
+          "title": "Failure path",
+          "body": "ลอง endpoint ผิด แล้วปรับสำเนาสคริปต์ให้พิมพ์ข้อความที่เข้าใจง่าย",
+          "command": "mkdir -p workspace\ncp labs/scripts/healthcheck.sh workspace/check.sh\nbash workspace/check.sh http://127.0.0.1:8000/missing; echo $?",
+          "expected": "exit ไม่ใช่ 0",
+          "question": "เหตุใดต้อง quote ตัวแปร \"$url\"?",
+          "options": [
+            "ทำให้ URL เป็น secret",
+            "เพิ่มสิทธิ์",
+            "ป้องกัน word splitting/globbing"
+          ],
+          "answer": 2,
+          "explanation": "quoting ทำให้ค่าถูกส่งเป็น argument เดียว"
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "level": 0,
+      "title": "Python, JSON & YAML",
+      "tools": "Python, unittest",
+      "source": "https://docs.python.org/3/tutorial/",
+      "concept": "Python เหมาะกับ automation ที่ซับซ้อน; JSON/YAML เป็นรูปแบบข้อมูลและ configuration. YAML ต้องระวัง indentation.",
+      "challenge": "เพิ่ม unit test ให้ตรวจ JSON response และทดลอง regression",
+      "steps": [
+        {
+          "title": "ทดสอบ API logic",
+          "body": "เปิด labs/service/test_app.py ดู test และฟังก์ชัน route",
+          "command": "cd labs/service\npython -m unittest discover -v",
+          "expected": "ทุก test ผ่าน",
+          "question": "unit test ควรตรวจอะไร?",
+          "options": [
+            "สี terminal",
+            "ชื่อเครื่องเท่านั้น",
+            "พฤติกรรมที่คาดหวัง"
+          ],
+          "answer": 2,
+          "explanation": "assertion ตรวจพฤติกรรมแบบทำซ้ำได้"
+        },
+        {
+          "title": "สร้าง test เพิ่ม",
+          "body": "เพิ่ม test สำหรับ unknown path หรือเปลี่ยน expected status ชั่วคราว แล้วรันเพื่อดู fail ก่อนคืนค่า",
+          "command": "cd labs/service\npython -m unittest discover -v\npython -m json.tool sample.json",
+          "expected": "เห็นผล fail เมื่อเปลี่ยน expected ผิด และกลับมา pass",
+          "question": "เหตุใด config ควรเก็บใน Git (ยกเว้น secret)?",
+          "options": [
+            "ไม่จำเป็น",
+            "เพื่อ version/review",
+            "เพื่อเปิดเผย password"
+          ],
+          "answer": 1,
+          "explanation": "configuration ที่ versioned ช่วยตรวจสอบและ rollback"
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "level": 1,
+      "title": "Docker Images & Containers",
+      "tools": "Docker",
+      "source": "https://docs.docker.com/get-started/",
+      "concept": "Image คือ template; container คือ runtime instance. Layer/cache, port mapping และ non-root user ลดต้นทุนและความเสี่ยง.",
+      "challenge": "build service image และทดสอบ endpoint",
+      "steps": [
+        {
+          "title": "Build & run",
+          "body": "หยุด Python server เดิมก่อน หรือใช้ port 18000 ตามตัวอย่าง",
+          "command": "docker build -t devops-lab:1 labs/service\ndocker run -d --name devops-lab -p 127.0.0.1:18000:8000 devops-lab:1\ncurl http://127.0.0.1:18000/health",
+          "expected": "status ok",
+          "question": "image ต่างจาก container อย่างไร?",
+          "options": [
+            "image คือ process ID",
+            "container คือ instance ที่รันจาก image",
+            "เหมือนกันทุกอย่าง"
+          ],
+          "answer": 1,
+          "explanation": "image เป็น artifact; container เป็น instance"
+        },
+        {
+          "title": "Inspect & cleanup",
+          "body": "ตรวจ log, user และลบเฉพาะ container ของ lab",
+          "command": "docker logs devops-lab\ndocker exec devops-lab id\ndocker rm -f devops-lab",
+          "expected": "uid ไม่ใช่ 0 และ container ถูกลบ",
+          "question": "-p 127.0.0.1:18000:8000 หมายถึง?",
+          "options": [
+            "เปิดทุก interface",
+            "map host loopback 18000 ไป container 8000",
+            "เปลี่ยน DNS"
+          ],
+          "answer": 1,
+          "explanation": "จำกัด exposure ไว้บน loopback"
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "level": 1,
+      "title": "Docker Compose & Networks",
+      "tools": "Docker Compose",
+      "source": "https://docs.docker.com/compose/",
+      "concept": "Compose ประกาศ multi-container topology ด้วย YAML; service name เป็น DNS ภายใน network.",
+      "challenge": "เปิด app พร้อม Prometheus และทดสอบ service discovery",
+      "steps": [
+        {
+          "title": "Launch stack",
+          "body": "Compose file มี app และ metrics collector",
+          "command": "docker compose -f labs/compose.yaml up -d --build\ndocker compose -f labs/compose.yaml ps\ncurl http://127.0.0.1:18000/health",
+          "expected": "app และ prometheus running",
+          "question": "container ควรเรียก service อื่นด้วยอะไร?",
+          "options": [
+            "127.0.0.1 เสมอ",
+            "Compose service name",
+            "host PID"
+          ],
+          "answer": 1,
+          "explanation": "Compose DNS resolve ชื่อ service ใน network"
+        },
+        {
+          "title": "ตรวจ metrics และ cleanup",
+          "body": "สร้าง request และดูหน้า targets ที่ localhost:19090/targets",
+          "command": "curl http://127.0.0.1:18000/metrics\ndocker compose -f labs/compose.yaml logs --tail=20 app\ndocker compose -f labs/compose.yaml down",
+          "expected": "metrics มี lab_http_requests_total; stack หยุด",
+          "question": "down ต่างจาก stop อย่างไร?",
+          "options": [
+            "down ลบทุกไฟล์ host",
+            "เหมือนกัน",
+            "down ลบ container/network ที่เกี่ยวข้อง"
+          ],
+          "answer": 2,
+          "explanation": "down ทำ cleanup resources ของ project"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "level": 1,
+      "title": "CI with GitHub Actions",
+      "tools": "GitHub Actions, Git",
+      "source": "https://docs.github.com/en/actions",
+      "concept": "CI รัน lint/test/build บนทุกการเปลี่ยนแปลง; artifact ควรผูกกับ commit.",
+      "challenge": "ทำให้ CI fail ด้วย test ผิดและแก้จนผ่านบน repo ของตน",
+      "steps": [
+        {
+          "title": "อ่าน workflow",
+          "body": "เปิด .github/workflows/ci.yml ดู jobs และ permissions",
+          "command": "python -m unittest discover -s tests -v\n(cd labs/service && python -m unittest discover -v)",
+          "expected": "local tests ผ่าน",
+          "question": "CI ควรรันเมื่อใด?",
+          "options": [
+            "เฉพาะ deploy แล้ว",
+            "ปีละครั้ง",
+            "push และ pull request ตาม policy"
+          ],
+          "answer": 2,
+          "explanation": "เร็วขึ้นและป้องกัน regression ก่อน merge"
+        },
+        {
+          "title": "ทดสอบบน remote",
+          "body": "push คอร์สไป GitHub ของตัวเองตาม README แล้วเปิด Actions; สร้าง branch ทดสอบ fail จากการแก้ assertion แล้ว revert",
+          "command": "git switch -c ci-exercise\n# edit test assertion temporarily\ngit add labs/service/test_app.py\ngit commit -m \"test CI failure\"\ngit push -u origin ci-exercise",
+          "expected": "เห็น failed run แล้วแก้ commit จนผ่าน; ต้องมี remote ของตัวเอง",
+          "question": "เหตุใดใช้ permissions: contents: read?",
+          "options": [
+            "เพิ่ม admin",
+            "ลด token privilege",
+            "ทำให้ test ข้าม"
+          ],
+          "answer": 1,
+          "explanation": "least privilege ลดผลกระทบจาก workflow ถูกโจมตี"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "level": 1,
+      "title": "Jenkins Pipeline & Quality Gates",
+      "tools": "Jenkins, Robot Framework, Python",
+      "source": "https://www.jenkins.io/doc/book/pipeline/",
+      "concept": "Jenkinsfile ทำให้ pipeline versioned; agent, stages, post actions และ credentials เป็นพื้นฐาน. QA gate ต้องตรวจผล test ไม่ใช่แค่รัน command.",
+      "challenge": "รัน pipeline ของ sample และทำให้ test fail แล้วแก้",
+      "steps": [
+        {
+          "title": "Pipeline as code",
+          "body": "อ่าน labs/service/Jenkinsfile; รันคำสั่ง test แบบเดียวกับ stage ในเครื่อง",
+          "command": "cd labs/service\npython -m unittest discover -v",
+          "expected": "test stage ผ่าน",
+          "question": "เมื่อ test exit nonzero pipeline ควรทำอะไร?",
+          "options": [
+            "ลบ Git",
+            "deploy ต่อ",
+            "fail และหยุด stage ต่อไปตาม policy"
+          ],
+          "answer": 2,
+          "explanation": "quality gate ป้องกัน artifact ที่ไม่ผ่าน"
+        },
+        {
+          "title": "Jenkins & Robot gate",
+          "body": "ตั้ง Jenkins ตาม official docs; สร้าง Pipeline from SCM โดยใช้ Script Path labs/service/Jenkinsfile และ agent ที่มี Python. เสริม Robot ใน venv และเปิด service ก่อนรัน smoke test",
+          "command": "python -m venv workspace/robot-env\nsource workspace/robot-env/bin/activate\npip install robotframework\n# start app in another terminal\nrobot --outputdir workspace/robot-results labs/service/smoke.robot",
+          "expected": "Jenkins test stage ผ่านและ Robot report PASS (ต้องมี Jenkins/Robot ติดตั้ง)",
+          "question": "รายงาน Robot มีประโยชน์อะไร?",
+          "options": [
+            "เป็น evidence ของ acceptance test",
+            "แทน source code",
+            "เปิด firewall"
+          ],
+          "answer": 0,
+          "explanation": "รายงานแสดงผล test และ failure details"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "level": 1,
+      "title": "Artifacts, Releases & CD",
+      "tools": "Docker, Git",
+      "source": "https://docs.docker.com/build/building/best-practices/",
+      "concept": "Build once, promote same artifact. ใช้ immutable digest/commit tag; rollback ต้องอ้าง artifact ที่เคยผ่าน.",
+      "challenge": "สร้าง release 2 รุ่นและ rollback local container",
+      "steps": [
+        {
+          "title": "Build release",
+          "body": "สร้าง image จาก service และบันทึก image ID",
+          "command": "docker build -t devops-lab:release1 labs/service\ndocker image inspect devops-lab:release1 --format \"{{.Id}}\"",
+          "expected": "บันทึก sha256 image ID",
+          "question": "ทำไม latest อย่างเดียวไม่เหมาะกับ rollback?",
+          "options": [
+            "tag เปลี่ยนชี้ image อื่นได้",
+            "latest ใหญ่เสมอ",
+            "latest ไม่ใช่ image"
+          ],
+          "answer": 0,
+          "explanation": "mutable tag ทำให้ deployment ไม่ reproducible"
+        },
+        {
+          "title": "Deploy & rollback",
+          "body": "ใช้ versioned image; สร้าง release2 โดยตั้ง build arg แล้วทดสอบกลับ release1",
+          "command": "docker build --build-arg APP_VERSION=2 -t devops-lab:release2 labs/service\ndocker run --rm -d --name release-lab -p 127.0.0.1:18000:8000 devops-lab:release2\ncurl http://127.0.0.1:18000/\ndocker stop release-lab\ndocker run --rm -d --name release-lab -p 127.0.0.1:18000:8000 devops-lab:release1\ncurl http://127.0.0.1:18000/\ndocker stop release-lab",
+          "expected": "version จาก 2 กลับเป็น 1",
+          "question": "rollback ควรตรวจอะไรนอกจาก deploy สำเร็จ?",
+          "options": [
+            "ขนาด font",
+            "ชื่อ branch เท่านั้น",
+            "health และ compatibility ของข้อมูล"
+          ],
+          "answer": 2,
+          "explanation": "การย้อน app อาจมีผลต่อ schema และ traffic"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "level": 1,
+      "title": "Reverse Proxy & Load Balancing",
+      "tools": "Nginx, Docker Compose",
+      "source": "https://nginx.org/en/docs/",
+      "concept": "Reverse proxy รับ traffic แทน backend; load balancing กระจาย request และ timeouts ป้องกันการรอไม่สิ้นสุด.",
+      "challenge": "ทดสอบ proxy ไปสอง backend และจำลอง backend หาย",
+      "steps": [
+        {
+          "title": "Proxy stack",
+          "body": "รัน compose แยกที่ใช้ Nginx และ app 2 instances",
+          "command": "docker compose -f labs/proxy/compose.yaml up -d --build\ncurl http://127.0.0.1:18080/health\nfor i in 1 2 3 4; do curl -s http://127.0.0.1:18080/; echo; done",
+          "expected": "health ok และเห็น instance a/b",
+          "question": "reverse proxy ต่างจาก forward proxy อย่างไร?",
+          "options": [
+            "เป็น database",
+            "ไม่มี TCP",
+            "รับ request แทน server"
+          ],
+          "answer": 2,
+          "explanation": "reverse proxy อยู่หน้าฝั่ง server"
+        },
+        {
+          "title": "Failure drill",
+          "body": "หยุด backend หนึ่งตัวแล้วตรวจ proxy; หยุด stack หลังจบ",
+          "command": "docker compose -f labs/proxy/compose.yaml stop a\ncurl -i http://127.0.0.1:18080/health\ndocker compose -f labs/proxy/compose.yaml down",
+          "expected": "ดู response และ logs; backend ที่เหลือควรรับ traffic หลัง retry",
+          "question": "single reverse proxy ยังเป็นอะไรได้?",
+          "options": [
+            "TLS certificate",
+            "single point of failure",
+            "backup database"
+          ],
+          "answer": 1,
+          "explanation": "proxy เองต้องมี redundancy ใน production"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "level": 2,
+      "title": "Kubernetes Basics",
+      "tools": "kind, kubectl, Docker",
+      "source": "https://kind.sigs.k8s.io/docs/user/quick-start/",
+      "concept": "Kubernetes reconcile desired state. Pod, Deployment, Service, namespace และ control plane มีหน้าที่ต่างกัน.",
+      "challenge": "สร้าง local cluster และ deploy app",
+      "steps": [
+        {
+          "title": "สร้าง cluster",
+          "body": "ติดตั้ง kind และ kubectl ตาม official docs; ใช้ชื่อ devops-lab เพื่อแยก context",
+          "command": "kind create cluster --name devops-lab\nkubectl --context kind-devops-lab get nodes\ndocker build -t devops-lab:1 labs/service\nkind load docker-image devops-lab:1 --name devops-lab",
+          "expected": "node Ready และ image ถูก load",
+          "question": "Deployment ดูแลอะไร?",
+          "options": [
+            "Git commits",
+            "จำนวนและ rollout ของ Pods",
+            "DNS ภายนอกทั้งหมด"
+          ],
+          "answer": 1,
+          "explanation": "Deployment reconcile ReplicaSets และ Pods"
+        },
+        {
+          "title": "Deploy และ inspect",
+          "body": "ทุกคำสั่งใช้ context ของ lab เท่านั้น",
+          "command": "kubectl --context kind-devops-lab apply -f labs/k8s/base.yaml\nkubectl --context kind-devops-lab -n devops-lab rollout status deploy/app\nkubectl --context kind-devops-lab -n devops-lab get pods,svc",
+          "expected": "Deployment available 2 replicas",
+          "question": "Service มีหน้าที่หลักอะไร?",
+          "options": [
+            "stable network endpoint",
+            "build image",
+            "เก็บ source code"
+          ],
+          "answer": 0,
+          "explanation": "Pod IP เปลี่ยนได้ แต่ Service มี endpoint ที่คงที่กว่า"
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "level": 2,
+      "title": "Kubernetes Configuration & Health",
+      "tools": "kubectl",
+      "source": "https://kubernetes.io/docs/concepts/configuration/",
+      "concept": "ConfigMap ใช้ config ไม่ลับ; Secret ไม่เท่ากับ encryption โดยอัตโนมัติ. Readiness คุม traffic; liveness คุม restart.",
+      "challenge": "ทดสอบ readiness และ config ของ workload",
+      "steps": [
+        {
+          "title": "Configuration",
+          "body": "ใช้ cluster จากบทก่อน; ดู env ใน pod",
+          "command": "kubectl --context kind-devops-lab -n devops-lab get configmap\nkubectl --context kind-devops-lab -n devops-lab exec deploy/app -- printenv APP_INSTANCE",
+          "expected": "ค่า instance จาก ConfigMap",
+          "question": "Secret ที่ base64 หมายความว่าอะไร?",
+          "options": [
+            "เข้ารหัสปลอดภัยเสมอ",
+            "เป็น encoding ไม่ใช่ encryption",
+            "ไม่ต้อง RBAC"
+          ],
+          "answer": 1,
+          "explanation": "ต้องใช้ encryption/access controls เพิ่ม"
+        },
+        {
+          "title": "Probes",
+          "body": "เปิด port-forward ใน Terminal A แล้ว curl ใน B; Ctrl+C หลังจบ",
+          "command": "kubectl --context kind-devops-lab -n devops-lab port-forward svc/app 18000:8000\n# Terminal B\ncurl http://127.0.0.1:18000/health",
+          "expected": "HTTP 200; inspect manifest มี readiness/liveness",
+          "question": "readiness failure ส่งผลหลักอะไร?",
+          "options": [
+            "ลบ node",
+            "สร้าง image",
+            "หยุดส่ง traffic ให้ pod ที่ไม่พร้อม"
+          ],
+          "answer": 2,
+          "explanation": "readiness ไม่ใช่คำสั่ง restart โดยตรง"
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "level": 2,
+      "title": "Kubernetes Troubleshooting",
+      "tools": "kubectl",
+      "source": "https://kubernetes.io/docs/tasks/debug/debug-application/",
+      "concept": "วิเคราะห์จาก events, describe, logs และ rollout history ก่อนแก้; ImagePullBackOff ต่างจาก CrashLoopBackOff.",
+      "challenge": "สร้าง image pull failure และกู้คืน deployment",
+      "steps": [
+        {
+          "title": "Inject failure",
+          "body": "แก้เฉพาะ namespace lab; ใช้ image tag ที่ไม่มีจริง",
+          "command": "kubectl --context kind-devops-lab -n devops-lab set image deploy/app app=devops-lab:does-not-exist\nkubectl --context kind-devops-lab -n devops-lab get pods\nkubectl --context kind-devops-lab -n devops-lab get events --sort-by=.lastTimestamp",
+          "expected": "พบ ErrImageNeverPull / image error หลังรอ",
+          "question": "เหตุใดต้องอ่าน events?",
+          "options": [
+            "ลบ logs",
+            "แทน test",
+            "ดูสาเหตุ scheduling/image/config"
+          ],
+          "answer": 2,
+          "explanation": "events ให้ข้อมูลจาก kubelet และ controller"
+        },
+        {
+          "title": "Recover",
+          "body": "rollback deployment และตรวจ availability",
+          "command": "kubectl --context kind-devops-lab -n devops-lab rollout undo deploy/app\nkubectl --context kind-devops-lab -n devops-lab rollout status deploy/app",
+          "expected": "rollout สำเร็จ",
+          "question": "ควรแก้ incident อย่างไรเมื่อไม่ทราบสาเหตุ?",
+          "options": [
+            "เพิ่ม CPU สุ่ม",
+            "เก็บ evidence และเปลี่ยนทีละอย่าง",
+            "ลบ cluster ทันที"
+          ],
+          "answer": 1,
+          "explanation": "ลดการเปลี่ยนแปลงที่อาจทำให้ incident แย่ลง"
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "level": 2,
+      "title": "Helm & Release Management",
+      "tools": "Helm, kubectl",
+      "source": "https://helm.sh/docs/",
+      "concept": "Helm package Kubernetes manifests ผ่าน templates และ values; release history รองรับ upgrade/rollback.",
+      "challenge": "ติดตั้ง chart ปรับ replicas และ rollback",
+      "steps": [
+        {
+          "title": "Render & lint",
+          "body": "chart ตัวอย่างแยก namespace devops-helm",
+          "command": "helm lint labs/helm/app\nhelm template demo labs/helm/app",
+          "expected": "manifest render ได้",
+          "question": "helm template ทำอะไร?",
+          "options": [
+            "build image",
+            "render โดยไม่ติดตั้ง",
+            "ลบ namespace"
+          ],
+          "answer": 1,
+          "explanation": "ใช้ตรวจ manifest ก่อน deploy"
+        },
+        {
+          "title": "Install & rollback",
+          "body": "ใช้ image ที่ load จาก Kubernetes lab",
+          "command": "helm --kube-context kind-devops-lab upgrade --install demo labs/helm/app -n devops-helm --create-namespace\nhelm --kube-context kind-devops-lab upgrade demo labs/helm/app -n devops-helm --set replicas=3\nhelm --kube-context kind-devops-lab history demo -n devops-helm\nhelm --kube-context kind-devops-lab rollback demo 1 -n devops-helm\nhelm --kube-context kind-devops-lab uninstall demo -n devops-helm",
+          "expected": "history มี revision และ rollback",
+          "question": "values ช่วยอะไร?",
+          "options": [
+            "ปรับ config โดยไม่ duplicate template",
+            "เก็บ password plaintext ใน Git",
+            "แทน kubectl ทุกกรณี"
+          ],
+          "answer": 0,
+          "explanation": "values แยก configuration จาก reusable templates"
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "level": 2,
+      "title": "Infrastructure as Code",
+      "tools": "Terraform / OpenTofu",
+      "source": "https://developer.hashicorp.com/terraform/tutorials",
+      "concept": "IaC ประกาศ desired infrastructure; plan, apply, state และ drift. State อาจมีข้อมูล sensitive.",
+      "challenge": "จัดการ terraform_data โดยไม่เสียค่า cloud",
+      "steps": [
+        {
+          "title": "Plan & apply",
+          "body": "ใช้ Terraform 1.4+ หรือ OpenTofu โดยเปลี่ยนชื่อคำสั่งเป็น tofu; ไม่ต้อง cloud account",
+          "command": "cd labs/terraform\nterraform init\nterraform plan\nterraform apply -auto-approve\nterraform state list",
+          "expected": "มี terraform_data.environment",
+          "question": "plan มีไว้ทำอะไร?",
+          "options": [
+            "preview การเปลี่ยนแปลง",
+            "ลบ state",
+            "เปิด SSH"
+          ],
+          "answer": 0,
+          "explanation": "review plan ก่อน apply โดยเฉพาะ production"
+        },
+        {
+          "title": "Change & destroy",
+          "body": "เปลี่ยนตัวแปรผ่าน CLI และตรวจ diff; destroy เฉพาะ sandbox",
+          "command": "cd labs/terraform\nterraform plan -var=\"environment=staging\"\nterraform apply -auto-approve -var=\"environment=staging\"\nterraform destroy -auto-approve",
+          "expected": "state ไม่มี resource ของ lab หลัง destroy",
+          "question": "ทำไมไม่ commit tfstate?",
+          "options": [
+            "ไฟล์อ่านไม่ได้เสมอ",
+            "Git ไม่รับ JSON",
+            "อาจมี sensitive data และเกิด state conflict"
+          ],
+          "answer": 2,
+          "explanation": "ใช้ remote state ที่ควบคุม access/locking ในงานจริง"
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "level": 2,
+      "title": "Ansible Configuration Management",
+      "tools": "Ansible",
+      "source": "https://docs.ansible.com/ansible/latest/getting_started/index.html",
+      "concept": "Ansible ใช้ inventory, modules และ playbooks เพื่อ config แบบ idempotent; SSH สำหรับ remote hosts.",
+      "challenge": "รัน playbook localhost สองครั้งโดยครั้งที่สอง changed=0",
+      "steps": [
+        {
+          "title": "Run playbook",
+          "body": "ติดตั้ง Ansible บน WSL/Linux; playbook ไม่ใช้ become และเขียนไฟล์ใน directory lab",
+          "command": "cd labs/ansible\nansible-playbook -i inventory.ini site.yml",
+          "expected": "changed อย่างน้อยหนึ่งครั้งเมื่อรันครั้งแรก",
+          "question": "idempotent หมายถึงอะไร?",
+          "options": [
+            "ทุกครั้งต้องสร้าง resource ใหม่",
+            "ต้องใช้ root",
+            "รันซ้ำแล้ว desired state เดิมไม่เปลี่ยน"
+          ],
+          "answer": 2,
+          "explanation": "idempotency ลด side effect จากการรันซ้ำ"
+        },
+        {
+          "title": "Check mode & drift",
+          "body": "รันซ้ำ แล้วแก้ไฟล์ generated เองและใช้ check mode",
+          "command": "cd labs/ansible\nansible-playbook -i inventory.ini site.yml\necho drift > generated.conf\nansible-playbook -i inventory.ini site.yml --check --diff\nansible-playbook -i inventory.ini site.yml",
+          "expected": "รันซ้ำ changed=0 ก่อน drift; หลังแก้พบ diff",
+          "question": "check mode ใช้เพื่ออะไร?",
+          "options": [
+            "เปิด port",
+            "preview การเปลี่ยนแปลงที่ module รองรับ",
+            "ลบ inventory"
+          ],
+          "answer": 1,
+          "explanation": "check mode ช่วย review โดยไม่แก้จริงสำหรับ modules ที่รองรับ"
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "level": 2,
+      "title": "Cloud Architecture & IAM",
+      "tools": "AWS / Azure / GCP",
+      "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+      "concept": "Cloud มี shared responsibility, VPC, subnets, routing, IAM, storage, compute, managed services และ billing.",
+      "challenge": "ออกแบบ VPC สอง AZ โดยไม่ provision cloud จริง",
+      "steps": [
+        {
+          "title": "Architecture design",
+          "body": "สร้าง network plan: public load balancer, private app, private database; ระบุ CIDR ไม่ซ้ำและ security rules",
+          "command": "mkdir -p workspace/cloud\ncp labs/design/cloud.md workspace/cloud/plan.md\n# edit the plan in your editor",
+          "expected": "มี CIDR, AZ, ingress, egress และ cost assumptions",
+          "question": "database ควรเปิด public ingress 0.0.0.0/0 ไหม?",
+          "options": [
+            "ขึ้นกับสี dashboard",
+            "ไม่ ควรจำกัดจาก app",
+            "ใช่เสมอ"
+          ],
+          "answer": 1,
+          "explanation": "least exposure ลด attack surface"
+        },
+        {
+          "title": "IAM & cost",
+          "body": "เขียน role สำหรับ CI ที่ deploy เฉพาะ environment และรายการ resource ที่มีค่าใช้จ่าย; หากมีบัญชี cloud ให้ดู console แบบ read-only",
+          "command": "cat workspace/cloud/plan.md",
+          "expected": "มี role scope, budget alerts, teardown plan และไม่มี access key ในไฟล์",
+          "question": "CI ควรใช้ credential แบบใดเมื่อรองรับ?",
+          "options": [
+            "short-lived federation/OIDC",
+            "root access key",
+            "key ใน Git"
+          ],
+          "answer": 0,
+          "explanation": "short-lived credentials ลดความเสี่ยง secret leakage"
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "level": 3,
+      "title": "GitOps with Argo CD",
+      "tools": "Argo CD, Git, Kubernetes",
+      "source": "https://argo-cd.readthedocs.io/en/stable/getting_started/",
+      "concept": "Git เป็น source of truth; controller เปรียบเทียบ desired/live state และ sync ตาม policy.",
+      "challenge": "สร้าง drift แล้ว sync กลับจาก Git",
+      "steps": [
+        {
+          "title": "เตรียม repository",
+          "body": "ใช้ GitHub repo ของคุณเองที่ Argo CD เข้าถึงได้; ติดตั้ง Argo CD ตาม official docs บน kind-devops-lab เท่านั้น; แก้ repoURL ในสำเนา manifest",
+          "command": "mkdir -p workspace\ncp labs/gitops/application.yaml workspace/argo-app.yaml\n# edit repoURL and targetRevision to your repo\nkubectl --context kind-devops-lab apply -f workspace/argo-app.yaml",
+          "expected": "Application แสดง Synced/Healthy หลังสั่ง initial sync ผ่าน Argo UI/CLI; private repo ต้องตั้ง credentials ใน Argo",
+          "question": "GitOps source of truth คืออะไร?",
+          "options": [
+            "Git desired state",
+            "kubectl history เท่านั้น",
+            "dashboard screenshot"
+          ],
+          "answer": 0,
+          "explanation": "Git เก็บการเปลี่ยนแปลงแบบ reviewable"
+        },
+        {
+          "title": "Drift & sync",
+          "body": "scale app ใน namespace devops-gitops ให้ต่างจาก Git แล้ว observe OutOfSync; sync ผ่าน Argo UI/CLI ตาม official docs",
+          "command": "kubectl --context kind-devops-lab -n devops-gitops scale deploy/app --replicas=4\nkubectl --context kind-devops-lab -n argocd get applications",
+          "expected": "หลัง manual sync กลับเป็น 2 replicas",
+          "question": "ทำไม production ไม่ควรแก้ live state โดยไม่บันทึก Git?",
+          "options": [
+            "Git ลบ Pod",
+            "ทำให้ DNS เปลี่ยนเสมอ",
+            "เกิด drift และ audit ยาก"
+          ],
+          "answer": 2,
+          "explanation": "การแก้ desired state ผ่าน Git รักษา traceability"
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "level": 3,
+      "title": "Metrics & Prometheus",
+      "tools": "Prometheus, PromQL",
+      "source": "https://prometheus.io/docs/prometheus/latest/querying/basics/",
+      "concept": "Metric counter เพิ่มสะสม; gauge เพิ่มลดได้; rate ใช้ counter ต่อเวลา. Label cardinality สูงเพิ่มต้นทุน.",
+      "challenge": "สร้าง traffic แล้ว query request rate",
+      "steps": [
+        {
+          "title": "Scrape targets",
+          "body": "เปิด stack จาก Compose และตรวจ targets ใน localhost:19090/targets",
+          "command": "docker compose -f labs/compose.yaml up -d --build\nfor i in $(seq 1 20); do curl -s http://127.0.0.1:18000/health >/dev/null; done\ncurl http://127.0.0.1:18000/metrics",
+          "expected": "target UP และ counter เพิ่ม",
+          "question": "counter เหมาะกับอะไร?",
+          "options": [
+            "อุณหภูมิ ณ ตอนนี้",
+            "สถานะ branch",
+            "จำนวน request สะสม"
+          ],
+          "answer": 2,
+          "explanation": "counter ใช้สะสม events และ reset เมื่อ process restart"
+        },
+        {
+          "title": "Query rate",
+          "body": "รออย่างน้อยสอง scrape แล้ว query ผ่าน UI; สร้าง traffic เพิ่มหาก rate=0",
+          "command": "curl -G http://127.0.0.1:19090/api/v1/query --data-urlencode \"query=rate(lab_http_requests_total[2m])\"",
+          "expected": "ได้ series หลังมี samples เพียงพอ",
+          "question": "ทำไมไม่ใช้ user ID เป็น label?",
+          "options": [
+            "Prometheus ไม่รองรับ string",
+            "cardinality สูง",
+            "ทำให้ CPU เป็น 0"
+          ],
+          "answer": 1,
+          "explanation": "unbounded labels เพิ่ม memory และ storage"
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "level": 3,
+      "title": "Grafana, Logs & Alerting",
+      "tools": "Grafana, Prometheus, Docker",
+      "source": "https://grafana.com/docs/grafana/latest/",
+      "concept": "Observability ใช้ metrics, logs, traces เพื่อวิเคราะห์ระบบ; alert ควร actionable และมี runbook.",
+      "challenge": "สร้าง dashboard request rate และตรวจ alert เมื่อ app หยุด",
+      "steps": [
+        {
+          "title": "Dashboard",
+          "body": "เปิด Compose stack พร้อม Grafana; localhost:13000 ใช้ admin/admin เป็น demo เฉพาะ loopback และเปลี่ยน password ตาม prompt; datasource provisioned",
+          "command": "docker compose -f labs/compose.yaml up -d --build\ndocker compose -f labs/compose.yaml logs --tail=20 app",
+          "expected": "เปิด Grafana Explore และ query rate(lab_http_requests_total[2m])",
+          "question": "metrics ต่างจาก logs อย่างไร?",
+          "options": [
+            "logs มีเฉพาะ network",
+            "metrics สรุปตัวเลข; logs บันทึก events",
+            "เหมือนกัน"
+          ],
+          "answer": 1,
+          "explanation": "ใช้ร่วมกันเพื่อหาอาการและสาเหตุ"
+        },
+        {
+          "title": "Alert & recover",
+          "body": "เปิด Prometheus /alerts; หยุด app รออย่างน้อย 30 วินาทีหลัง scrape แล้วกู้คืน",
+          "command": "docker compose -f labs/compose.yaml stop app\n# inspect http://127.0.0.1:19090/alerts\ndocker compose -f labs/compose.yaml start app\n# verify alert clears, then cleanup\ndocker compose -f labs/compose.yaml down",
+          "expected": "AppDown pending/firing แล้ว resolved เมื่อ app กลับมา (ไม่มี notification receiver)",
+          "question": "alert ที่ดีควรมีอะไร?",
+          "options": [
+            "impact, owner, runbook",
+            "ข้อความลึกลับ",
+            "ทุก metric ต้อง page"
+          ],
+          "answer": 0,
+          "explanation": "ลด alert fatigue และช่วยตอบสนอง"
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "level": 3,
+      "title": "DevSecOps & Supply Chain",
+      "tools": "Trivy, GitHub Actions",
+      "source": "https://trivy.dev/latest/docs/",
+      "concept": "Security scanning ครอบคลุม dependency, image, IaC และ secret; SBOM ระบุ components. Scan ไม่ใช่หลักฐานว่าปลอดภัยทั้งหมด.",
+      "challenge": "สแกน image และเขียน remediation plan",
+      "steps": [
+        {
+          "title": "Image scan",
+          "body": "ติดตั้ง Trivy ตาม docs; ต้องมี network สำหรับ vulnerability DB",
+          "command": "docker build -t devops-lab:1 labs/service\ntrivy image --severity HIGH,CRITICAL devops-lab:1",
+          "expected": "มีผล scan หรือไม่มี finding ตาม DB ปัจจุบัน",
+          "question": "SBOM คืออะไร?",
+          "options": [
+            "รายการ software components",
+            "password manager",
+            "load balancer"
+          ],
+          "answer": 0,
+          "explanation": "SBOM ช่วย inventory และ vulnerability impact analysis"
+        },
+        {
+          "title": "Quality gate",
+          "body": "สร้าง SBOM และลอง fail threshold; อย่าตีความว่าทุก finding ต้องแก้ด้วยวิธีเดียว",
+          "command": "mkdir -p workspace\ntrivy image --format cyclonedx --output workspace/sbom.json devops-lab:1\ntrivy image --exit-code 1 --severity CRITICAL devops-lab:1",
+          "expected": "SBOM มีข้อมูล components; บันทึก exit code และแนวทาง triage",
+          "question": "พบ CVE แล้วควรทำอะไร?",
+          "options": [
+            "ปิด scan ตลอด",
+            "ลบ logs",
+            "ประเมิน exploitability, patch และ exception ที่มีอายุ"
+          ],
+          "answer": 2,
+          "explanation": "risk-based triage และ remediation เป็นส่วนของ security lifecycle"
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "level": 3,
+      "title": "Secrets, RBAC & Hardening",
+      "tools": "Kubernetes, kubectl",
+      "source": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+      "concept": "RBAC กำหนด subjects, verbs, resources, scopes. Secrets ต้องไม่ commit; rotate และ audit การใช้.",
+      "challenge": "พิสูจน์ service account อ่าน Pods แต่ไม่อ่าน Secrets",
+      "steps": [
+        {
+          "title": "Apply least privilege",
+          "body": "สร้าง RBAC ใน namespace lab เท่านั้น",
+          "command": "kubectl --context kind-devops-lab apply -f labs/k8s/rbac.yaml\nkubectl --context kind-devops-lab auth can-i get pods -n devops-lab --as=system:serviceaccount:devops-lab:reader\nkubectl --context kind-devops-lab auth can-i get secrets -n devops-lab --as=system:serviceaccount:devops-lab:reader",
+          "expected": "yes สำหรับ pods และ no สำหรับ secrets",
+          "question": "RoleBinding มี scope อย่างไร?",
+          "options": [
+            "ทุก cluster เสมอ",
+            "เฉพาะ container image",
+            "namespace ที่สร้าง binding"
+          ],
+          "answer": 2,
+          "explanation": "RoleBinding ให้สิทธิ์ใน namespace ของ binding"
+        },
+        {
+          "title": "Review hardening",
+          "body": "ตรวจ securityContext, non-root, resource limits และ token automount ใน manifest",
+          "command": "kubectl --context kind-devops-lab -n devops-lab get deploy app -o yaml",
+          "expected": "เห็น runAsNonRoot, allowPrivilegeEscalation false และ automount false",
+          "question": "ควรเก็บ production secret ที่ไหน?",
+          "options": [
+            "image layer",
+            "secret manager และฉีดตอน runtime",
+            "Git plaintext"
+          ],
+          "answer": 1,
+          "explanation": "จำกัดการกระจาย secret และรองรับ rotation"
+        }
+      ]
+    },
+    {
+      "id": "26",
+      "level": 3,
+      "title": "Deployment Strategies",
+      "tools": "Kubernetes, kubectl",
+      "source": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "concept": "Rolling, blue/green และ canary มี trade-off ด้าน downtime, cost, risk และ traffic control.",
+      "challenge": "rolling update จาก v1 เป็น v2 และ rollback",
+      "steps": [
+        {
+          "title": "Rolling update",
+          "body": "build และ load image ใหม่เข้า kind cluster",
+          "command": "docker build --build-arg APP_VERSION=2 -t devops-lab:2 labs/service\nkind load docker-image devops-lab:2 --name devops-lab\nkubectl --context kind-devops-lab -n devops-lab set image deploy/app app=devops-lab:2\nkubectl --context kind-devops-lab -n devops-lab rollout status deploy/app",
+          "expected": "v2 rollout สำเร็จ",
+          "question": "readiness probe สำคัญกับ rollout เพราะอะไร?",
+          "options": [
+            "แทน TLS",
+            "กัน traffic ก่อน pod พร้อม",
+            "เพิ่ม version Git"
+          ],
+          "answer": 1,
+          "explanation": "readiness ลดโอกาสส่ง request ไป pod ที่ยังไม่พร้อม"
+        },
+        {
+          "title": "Rollback & canary design",
+          "body": "rollback จริง แล้วออกแบบ canary 5% -> 25% -> 100% พร้อม abort condition ในไฟล์",
+          "command": "kubectl --context kind-devops-lab -n devops-lab rollout undo deploy/app\nkubectl --context kind-devops-lab -n devops-lab rollout status deploy/app\nmkdir -p workspace\ncp labs/design/canary.md workspace/canary.md",
+          "expected": "rollback สำเร็จและมี metric threshold สำหรับ canary; ไม่ได้ route traffic จริง",
+          "question": "canary ต่างจาก rolling update อย่างไร?",
+          "options": [
+            "แบ่ง traffic/ผู้ใช้และประเมินผลก่อนขยาย",
+            "ไม่มี health check",
+            "ต้องใช้ database ใหม่เสมอ"
+          ],
+          "answer": 0,
+          "explanation": "canary ใช้ controlled exposure และ analysis"
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "level": 4,
+      "title": "SRE, SLI/SLO & Error Budget",
+      "tools": "Python, Prometheus",
+      "source": "https://sre.google/workbook/implementing-slos/",
+      "concept": "SLI คือ measurement; SLO คือ target; error budget = 1 - SLO. ใช้ตัดสินใจระหว่าง reliability กับ feature velocity.",
+      "challenge": "คำนวณ budget จากข้อมูลจำลองและตัดสินใจ release",
+      "steps": [
+        {
+          "title": "Calculate budget",
+          "body": "ใช้ sample 10000 requests, 25 failures, SLO 99.9%",
+          "command": "python labs/scripts/slo.py --total 10000 --failed 25 --target 99.9",
+          "expected": "availability 99.75%, budget 10 failures, เกิน 15",
+          "question": "เมื่อ budget หมดควรทำอะไร?",
+          "options": [
+            "ใช้ policy ลด risky changes และเพิ่ม reliability",
+            "deploy ทุกอย่างทันที",
+            "เปลี่ยน SLO ให้ผ่านเสมอ"
+          ],
+          "answer": 0,
+          "explanation": "error budget policy เชื่อม risk กับการปล่อยงาน"
+        },
+        {
+          "title": "Design alert",
+          "body": "เขียน SLI good/total, window และ fast/slow burn alert พร้อม owner",
+          "command": "mkdir -p workspace\ncp labs/design/sre.md workspace/slo.md",
+          "expected": "มี SLO 30 วัน, burn rate และ runbook; เป็น design exercise",
+          "question": "SLO ต่างจาก SLA อย่างไร?",
+          "options": [
+            "SLO เป็น IP",
+            "เหมือนกันเสมอ",
+            "SLA เป็นข้อตกลงที่อาจมีผลตามสัญญา"
+          ],
+          "answer": 2,
+          "explanation": "SLO เป็นเป้าภายใน ส่วน SLA เป็นข้อตกลงกับผู้ใช้/ลูกค้า"
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "level": 4,
+      "title": "High Availability & Capacity",
+      "tools": "Kubernetes, Python",
+      "source": "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+      "concept": "HA ต้องลด single points of failure; replicas, failure domains, PDB, resource requests และ capacity headroom.",
+      "challenge": "ทดลอง delete pod และคำนวณ N+1 capacity",
+      "steps": [
+        {
+          "title": "Pod failure",
+          "body": "ดู pod list ก่อนเลือก pod ของ app ใน namespace lab เท่านั้น",
+          "command": "kubectl --context kind-devops-lab -n devops-lab get pods -l app=app\nPOD=$(kubectl --context kind-devops-lab -n devops-lab get pods -l app=app -o jsonpath=\"{.items[0].metadata.name}\")\nkubectl --context kind-devops-lab -n devops-lab delete pod \"$POD\"\nkubectl --context kind-devops-lab -n devops-lab rollout status deploy/app",
+          "expected": "controller สร้าง pod ใหม่",
+          "question": "2 pods บน node เดียวป้องกัน node failure ได้ไหม?",
+          "options": [
+            "ได้เสมอ",
+            "ขึ้นกับ Git",
+            "ไม่ได้"
+          ],
+          "answer": 2,
+          "explanation": "ต้องกระจาย failure domains และมี capacity สำรอง"
+        },
+        {
+          "title": "Capacity design",
+          "body": "สมมติ peak 900 RPS, instance ละ 300 RPS, ใช้ไม่เกิน 75% และต้องทนเสียหนึ่ง instance",
+          "command": "python -c \"import math; print(math.ceil(900/(300*.75))+1)\"",
+          "expected": "ต้องมีอย่างน้อย 5 instances ตามสมมติฐาน",
+          "question": "PDB ป้องกันอะไรได้หลัก ๆ?",
+          "options": [
+            "เพิ่ม CPU",
+            "จำกัด voluntary disruptions",
+            "ป้องกันทุก hardware failure"
+          ],
+          "answer": 1,
+          "explanation": "PDB ไม่รับประกัน against involuntary failure"
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "level": 4,
+      "title": "Backup & Disaster Recovery",
+      "tools": "tar, sha256sum, Python",
+      "source": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/plan-for-disaster-recovery-dr.html",
+      "concept": "RPO คือ data loss ที่ยอมรับ; RTO คือเวลาฟื้นคืนที่ยอมรับ. Backup ต้องทดสอบ restore ไม่ใช่แค่สร้างไฟล์.",
+      "challenge": "ทำ backup/restore และตรวจ checksum",
+      "steps": [
+        {
+          "title": "Backup",
+          "body": "สร้างข้อมูล demo เท่านั้นและบันทึก checksum",
+          "command": "mkdir -p workspace/dr/data workspace/dr/restore\nprintf \"customer-demo\\n\" > workspace/dr/data/records.txt\n(cd workspace/dr/data && sha256sum records.txt > manifest.sha256)\ntar -czf workspace/dr/backup.tgz -C workspace/dr/data .",
+          "expected": "backup.tgz มี data และ manifest",
+          "question": "RPO 15 นาทีหมายถึงอะไร?",
+          "options": [
+            "backup 15 GB",
+            "ยอมสูญข้อมูลได้สูงสุดตามเวลา 15 นาที",
+            "restore ต้องเสร็จ 15 นาที"
+          ],
+          "answer": 1,
+          "explanation": "RPO วัด recovery point ไม่ใช่ recovery duration"
+        },
+        {
+          "title": "Restore verification",
+          "body": "restore ไป directory ใหม่ ไม่ลบข้อมูลต้นฉบับ",
+          "command": "tar -xzf workspace/dr/backup.tgz -C workspace/dr/restore\n(cd workspace/dr/restore && sha256sum -c manifest.sha256)",
+          "expected": "records.txt: OK",
+          "question": "ทำไมต้อง restore drill?",
+          "options": [
+            "พิสูจน์ข้อมูลใช้ได้และวัด recovery time",
+            "เพราะ backup ไม่เคย fail",
+            "เพื่อเพิ่มไฟล์ซ้ำ"
+          ],
+          "answer": 0,
+          "explanation": "backup ที่ restore ไม่ได้ไม่มีประโยชน์เมื่อ incident"
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "level": 4,
+      "title": "Incident Response & RCA",
+      "tools": "Docker, Prometheus",
+      "source": "https://sre.google/sre-book/postmortem-culture/",
+      "concept": "Incident response: detect, assess, mitigate, recover, communicate และ blameless postmortem. RCA แยก trigger/contributing factors.",
+      "challenge": "จำลอง app down แล้วเขียน timeline และ action items",
+      "steps": [
+        {
+          "title": "Incident drill",
+          "body": "เปิด stack แล้วหยุด app; บันทึกเวลาและอาการจาก HTTP, metrics, logs",
+          "command": "docker compose -f labs/compose.yaml up -d --build\ndocker compose -f labs/compose.yaml stop app\ncurl --max-time 3 http://127.0.0.1:18000/health\ndocker compose -f labs/compose.yaml ps -a\ndocker compose -f labs/compose.yaml logs --tail=20 app",
+          "expected": "service ไม่ตอบและมี evidence ว่า container stopped",
+          "question": "priority แรกของ incident คือ?",
+          "options": [
+            "mitigate impact อย่างปลอดภัย",
+            "หาใครผิดก่อน",
+            "ลบหลักฐาน"
+          ],
+          "answer": 0,
+          "explanation": "ลด impact และเก็บ evidence"
+        },
+        {
+          "title": "Recover & postmortem",
+          "body": "กู้คืน app และบันทึก timeline / impact / root cause / preventive action",
+          "command": "docker compose -f labs/compose.yaml start app\ncurl http://127.0.0.1:18000/health\nmkdir -p workspace\ncp labs/design/incident.md workspace/incident.md\ndocker compose -f labs/compose.yaml down",
+          "expected": "health 200 และ postmortem มี owner/due date",
+          "question": "blameless หมายถึง?",
+          "options": [
+            "ไม่ต้องแก้ไข",
+            "ไม่บันทึกสาเหตุ",
+            "วิเคราะห์ระบบโดยไม่กล่าวโทษคน แต่ยังมี accountability"
+          ],
+          "answer": 2,
+          "explanation": "focus ที่ system factors และ corrective actions"
+        }
+      ]
+    },
+    {
+      "id": "31",
+      "level": 4,
+      "title": "Platform Engineering & FinOps",
+      "tools": "Git, YAML, Terraform",
+      "source": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+      "concept": "Internal Developer Platform ให้ golden paths/self-service พร้อม guardrails. FinOps เชื่อม usage, cost และ business value.",
+      "challenge": "ออกแบบ service template และต้นทุนต่อ request",
+      "steps": [
+        {
+          "title": "Golden path",
+          "body": "คัดลอก template design และระบุ input, CI, RBAC, SLO, owner, rollback",
+          "command": "mkdir -p workspace\ncp labs/design/platform.md workspace/platform.md",
+          "expected": "มี service contract และ ownership; ไม่ต้อง deploy portal",
+          "question": "golden path ควรมีคุณสมบัติใด?",
+          "options": [
+            "บังคับ manual ทุกขั้น",
+            "ไม่มี audit",
+            "self-service พร้อม policy และ escape hatch"
+          ],
+          "answer": 2,
+          "explanation": "platform ลด cognitive load แต่รักษา guardrails"
+        },
+        {
+          "title": "Cost model",
+          "body": "คำนวณ cost/request จากค่าใช้จ่ายสมมติ 120 ดอลลาร์ต่อ 2 ล้าน requests",
+          "command": "python -c \"print(120/2000000)\"",
+          "expected": "0.00006 USD/request; เพิ่ม budget owner และ cost tags ใน design",
+          "question": "cost optimization ที่ดีต้องพิจารณาอะไร?",
+          "options": [
+            "ใช้ VM ใหญ่ที่สุด",
+            "reliability และ unit economics",
+            "ลด replica เป็นศูนย์เสมอ"
+          ],
+          "answer": 1,
+          "explanation": "ต้นทุนต้องสมดุลกับ SLO และ business impact"
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "level": 4,
+      "title": "Capstone: Production Delivery Platform",
+      "tools": "GitHub Actions, Docker, Kubernetes, Helm, Prometheus",
+      "source": "https://kubernetes.io/docs/concepts/",
+      "concept": "รวม delivery pipeline, infrastructure, security, monitoring, rollback และ incident response. Local lab เป็น production-like ไม่ใช่ production จริง.",
+      "challenge": "ส่ง portfolio ที่มี architecture, tests, evidence, runbook, cost & risk plan",
+      "steps": [
+        {
+          "title": "Build delivery evidence",
+          "body": "ทดสอบ service และ deploy ลง kind โดยใช้ manifest ที่ให้; GitHub Actions ใช้ repo ของตัวเอง",
+          "command": "(cd labs/service && python -m unittest discover -v)\ndocker build -t devops-lab:1 labs/service\nkind load docker-image devops-lab:1 --name devops-lab\nkubectl --context kind-devops-lab apply -f labs/k8s/base.yaml\nkubectl --context kind-devops-lab -n devops-lab rollout status deploy/app",
+          "expected": "test pass, deployment available, CI run และ security scan evidence",
+          "question": "artifact ที่ promote ควรเป็นแบบใด?",
+          "options": [
+            "ใช้ latest อย่างเดียว",
+            "immutable และตรวจสอบ provenance ได้",
+            "build ใหม่ทุก environment โดยไม่ pin"
+          ],
+          "answer": 1,
+          "explanation": "same artifact ลดความแตกต่างระหว่าง environments"
+        },
+        {
+          "title": "Operational readiness review",
+          "body": "กรอก capstone template พร้อมผล drill และ screenshots/logs; เลือก teardown เมื่อจบทั้งหมด",
+          "command": "mkdir -p workspace\ncp labs/design/capstone.md workspace/capstone.md\n# optional final cleanup after all Kubernetes exercises:\n# kind delete cluster --name devops-lab",
+          "expected": "มี evidence ทุก rubric และระบุสิ่งที่ยังไม่ได้ทดสอบ",
+          "question": "การทำ lab ผ่านเท่ากับเชี่ยวชาญ production แล้วหรือไม่?",
+          "options": [
+            "ไม่ ต้องมีประสบการณ์จริงและทดสอบ failure/security/scale เพิ่ม",
+            "ใช่ทันที",
+            "ใช่ถ้าใช้ Kubernetes"
+          ],
+          "answer": 0,
+          "explanation": "course สร้าง foundation และ portfolio; production expertise ต้องฝึกต่อ"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+name: devops-course-proxy
+services:
+  a:
+    build: ../service
+    environment: {APP_INSTANCE: a}
+  b:
+    build: ../service
+    environment: {APP_INSTANCE: b}
+  proxy:
+    image: nginx:1.28-alpine
+    depends_on: [a, b]
+    ports: ['127.0.0.1:18080:80']
+    volumes: ['./nginx.conf:/etc/nginx/conf.d/default.conf:ro']
