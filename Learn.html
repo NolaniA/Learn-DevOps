@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps • Fieldnotes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#183b35;font:16px/1.55 system-ui,sans-serif;--ink:#143f36;--lime:#d8f89f;--border:#d9e1da}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:12px 19px;background:#e9efe9;font-weight:650}button:disabled{cursor:default;opacity:.55}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d18836;outline-offset:3px}
+aside{position:fixed;inset:0 auto 0 0;width:310px;background:var(--ink);color:white;display:flex;flex-direction:column;padding:28px 17px 12px}
+.brand{font:italic 29px Georgia;display:flex;gap:10px;align-items:center}.brand b{background:var(--lime);width:30px;height:26px;clip-path:polygon(0 0,45% 17%,45% 100%,0 82%,0 0,55% 17%,100% 0,100% 82%,55% 100%,55% 17%)}aside header{padding:0 10px}aside h2{font-size:20px;margin:30px 0 8px}progress{width:100%;height:7px;accent-color:var(--lime);display:block;margin:12px 0}progress::-webkit-progress-bar{background:#42675d;border-radius:6px}progress::-webkit-progress-value{background:var(--lime);border-radius:6px}
+aside p{color:#cae2d9;font-size:13px;margin:0 0 22px}nav{overflow:auto;scrollbar-width:thin;scrollbar-color:#598075 transparent}nav button{display:flex;gap:10px;text-align:left;align-items:baseline;width:100%;font-size:14px;padding:12px 9px;background:none;font-weight:500}nav span{font:13px monospace;color:#c2d9cd}nav i{margin-left:auto;font-style:normal;color:var(--lime)}nav button[aria-current]{background:#305d50;color:var(--lime)}nav button:enabled:hover{background:#406e5e}
+main{margin-left:310px;padding:30px 5vw 70px}article{max-width:825px;margin:auto}.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.meta{color:#526b63;font-size:13px}.eyebrow{font:700 12px/1.5 monospace;letter-spacing:1.4px;text-transform:uppercase;color:#427161}
+h1{font:clamp(35px,4.3vw,58px)/1.07 Georgia;letter-spacing:-1px;margin:25px 0 20px}.guide{background:#e4eddb;border-radius:17px;padding:21px 25px;position:relative;overflow:hidden}.guide p{margin:7px 0 0;font-size:18px;max-width:94%}.guide:after{content:"";position:absolute;width:110px;height:160px;background:repeating-radial-gradient(ellipse,transparent 0 6px,#84ab8150 7px 8px);right:-63px;top:-65px;transform:rotate(32deg)}
+.steps{display:flex;gap:8px;margin:24px 0 12px}.steps div{flex:1;border-top:4px solid #d8dfd8;padding-top:7px;font-size:13px;color:#62726e}.steps .current,.steps .done{color:var(--ink);border-color:#25745d;font-weight:700}
+section{border:1px solid var(--border);border-radius:20px;padding:clamp(18px,3vw,34px);background:white;box-shadow:0 8px 22px #29453506}h2{line-height:1.3}section h2{margin:6px 0 19px;font-size:clamp(21px,2vw,27px);overflow-wrap:anywhere}label{display:flex;gap:14px;align-items:center;border:1px solid #ccd8cf;border-radius:12px;padding:13px;margin:9px 0;cursor:pointer;overflow-wrap:anywhere}label:hover{background:#f6faef}label:has(:checked){background:#eff9de;border-color:#40744b;box-shadow:inset 0 0 0 1px #40744b}input[type=radio]{accent-color:var(--ink);width:18px;height:18px;flex:none}input[type=text]{padding:14px;border:1px solid #90ad9d;border-radius:10px;width:100%}.primary{background:var(--ink);color:white}.primary:enabled:hover{background:#246656}.actions{margin-top:20px}.quiet{background:transparent;text-decoration:underline;padding:6px 0;font-size:14px}.note{padding:15px;background:#e9f6e4;border-radius:10px;margin-top:15px;overflow-wrap:anywhere}.error{color:#8e3c18;background:#fff0e3}details{margin-top:20px}summary{cursor:pointer}#menu{display:none}#feedback:empty{display:none}#sound{margin-top:10px}#save{font-size:13px;color:#526b63}#review p{overflow-wrap:anywhere}
+@media(max-width:850px){aside{position:static;width:100%;padding:17px 12px}aside h2{margin:12px 0 0;font-size:17px}aside p{margin:0}#menu{display:block;background:#305d50;font-size:14px;padding:8px 12px}nav{display:none;max-height:42vh;margin-top:16px}nav.open{display:block}main{margin:0;padding:22px 4vw}h1{margin:18px 0}.guide{padding:17px}.guide p{font-size:16px}.steps{margin-top:18px}.brand{font-size:24px}}
+</style>
+</head>
+<body>
+<aside><header><div class="line"><div class="brand"><b></b>Fieldnotes</div><button id="menu" aria-expanded="false" aria-controls="list">Chapters ☰</button></div>
+<h2>DevOps</h2><progress aria-label="Course progress"></progress><p id="progress"></p></header><nav id="list" aria-label="Chapters"></nav></aside>
+<main><article>
+<div class="line"><span class="eyebrow" id="number"></span><span id="save"></span></div>
+<h1 tabindex="-1"></h1>
+<div class="guide"><div class="eyebrow">How to approach it</div><p id="lesson"></p></div>
+<div class="steps"></div>
+<section><div class="eyebrow" id="task"></div><h2 id="question"></h2>
+<form><div id="answers" role="group" aria-labelledby="question"></div>
+<div id="feedback" aria-live="polite"></div>
+<div class="line actions"><button type="button" class="quiet" id="hint">Show a hint</button><button class="primary" id="check">Check answer →</button></div></form>
+<div id="review"></div></section>
+<p class="meta">Complete each step in order. You can revisit any finished chapter from the chapter list.</p>
+</article></main>
+<script type="application/json" id="course">{
+ "key": "DevOps",
+ "lang": "",
+ "chapters": [
+  {
+   "title": "Delivery lifecycle",
+   "lesson": "Trace a change from source to users and back to the team.",
+   "steps": [
+    [
+     "Record change history",
+     "Version control"
+    ],
+    [
+     "Check changes automatically on integration",
+     "CI"
+    ],
+    [
+     "Measure production behavior",
+     "Monitoring"
+    ]
+   ]
+  },
+  {
+   "title": "Working directories",
+   "lesson": "Resolve relative paths from the current directory.",
+   "steps": [
+    [
+     "Show current path",
+     "pwd"
+    ],
+    [
+     "List hidden entries",
+     "ls -a"
+    ],
+    [
+     "Move up one directory",
+     "cd .."
+    ]
+   ]
+  },
+  {
+   "title": "Process access",
+   "lesson": "Check who owns a running service and which files it can use.",
+   "steps": [
+    [
+     "Display identity",
+     "id"
+    ],
+    [
+     "List processes",
+     "ps -ef"
+    ],
+    [
+     "Inspect file permissions",
+     "ls -l"
+    ]
+   ]
+  },
+  {
+   "title": "Request lifecycle",
+   "lesson": "Resolve the host, establish a secure channel, then request a resource.",
+   "steps": [
+    [
+     "Find host address",
+     "DNS"
+    ],
+    [
+     "Verify server certificate",
+     "TLS"
+    ],
+    [
+     "Return status 200",
+     "HTTP"
+    ]
+   ]
+  },
+  {
+   "title": "Git collaboration",
+   "lesson": "Keep work isolated and review changes before integration.",
+   "steps": [
+    [
+     "Isolate a line of development",
+     "Branch"
+    ],
+    [
+     "Record a snapshot",
+     "Commit"
+    ],
+    [
+     "Request review before merging",
+     "Pull request"
+    ]
+   ]
+  },
+  {
+   "title": "Bash parameters",
+   "lesson": "Practice with script.sh red blue. Positional parameters start at one.",
+   "steps": [
+    [
+     "Value of $1",
+     "red"
+    ],
+    [
+     "Value of $2",
+     "blue"
+    ],
+    [
+     "Value of $#",
+     "2"
+    ]
+   ]
+  },
+  {
+   "title": "Configuration types",
+   "lesson": "Preserve types when reading JSON in Python.",
+   "steps": [
+    [
+     "{\"port\":80}",
+     "dict"
+    ],
+    [
+     "[\"dev\",\"prod\"]",
+     "list"
+    ],
+    [
+     "true",
+     "bool"
+    ]
+   ]
+  },
+  {
+   "title": "Image builds",
+   "lesson": "Trace instructions through packaging and execution.",
+   "steps": [
+    [
+     "Build instructions",
+     "Dockerfile"
+    ],
+    [
+     "Packaged filesystem layers",
+     "Image"
+    ],
+    [
+     "Running instance",
+     "Container"
+    ]
+   ]
+  },
+  {
+   "title": "Compose services",
+   "lesson": "Read the top-level keys in a Compose project.",
+   "steps": [
+    [
+     "Declare application processes",
+     "services"
+    ],
+    [
+     "Declare persistent stores",
+     "volumes"
+    ],
+    [
+     "Declare connectivity groups",
+     "networks"
+    ]
+   ]
+  },
+  {
+   "title": "GitHub Actions",
+   "lesson": "Read a workflow from its trigger down to individual commands.",
+   "steps": [
+    [
+     "Declare triggering events",
+     "on"
+    ],
+    [
+     "Group work by execution environment",
+     "jobs"
+    ],
+    [
+     "List actions inside a job",
+     "steps"
+    ]
+   ]
+  },
+  {
+   "title": "Jenkins pipelines",
+   "lesson": "Organize checks so a failed test prevents release.",
+   "steps": [
+    [
+     "Select execution environment",
+     "agent"
+    ],
+    [
+     "Name a phase of work",
+     "stage"
+    ],
+    [
+     "Run cleanup after execution",
+     "post"
+    ]
+   ]
+  },
+  {
+   "title": "Artifact promotion",
+   "lesson": "Build once and promote the verified output.",
+   "steps": [
+    [
+     "Identify exact bytes",
+     "Digest"
+    ],
+    [
+     "Store packages",
+     "Artifact repository"
+    ],
+    [
+     "Describe user-visible changes",
+     "Release notes"
+    ]
+   ]
+  },
+  {
+   "title": "Proxy routing",
+   "lesson": "A proxy can route, balance and check destinations.",
+   "steps": [
+    [
+     "Send /api to backend",
+     "Path routing"
+    ],
+    [
+     "Rotate requests evenly",
+     "Round robin"
+    ],
+    [
+     "Exclude failed instances",
+     "Health check"
+    ]
+   ]
+  },
+  {
+   "title": "Kubernetes workloads",
+   "lesson": "Trace desired replicas to running units and a stable endpoint.",
+   "steps": [
+    [
+     "Run tightly coupled containers",
+     "Pod"
+    ],
+    [
+     "Manage rolling replica updates",
+     "Deployment"
+    ],
+    [
+     "Provide stable discovery",
+     "Service"
+    ]
+   ]
+  },
+  {
+   "title": "Pod probes",
+   "lesson": "Separate slow initialization, traffic eligibility and recovery.",
+   "steps": [
+    [
+     "Allow initial boot time",
+     "Startup"
+    ],
+    [
+     "Decide whether to receive traffic",
+     "Readiness"
+    ],
+    [
+     "Detect a stuck process for restart",
+     "Liveness"
+    ]
+   ]
+  },
+  {
+   "title": "Pod troubleshooting",
+   "lesson": "Read the observed state before changing configuration.",
+   "steps": [
+    [
+     "Cannot fetch container image",
+     "ImagePullBackOff"
+    ],
+    [
+     "Repeated crashes with retry delay",
+     "CrashLoopBackOff"
+    ],
+    [
+     "Exceeded memory allocation and killed",
+     "OOMKilled"
+    ]
+   ]
+  },
+  {
+   "title": "Helm packaging",
+   "lesson": "Templates combine reusable definitions with environment values.",
+   "steps": [
+    [
+     "Package metadata",
+     "Chart.yaml"
+    ],
+    [
+     "Default settings",
+     "values.yaml"
+    ],
+    [
+     "Manifest source files",
+     "templates/"
+    ]
+   ]
+  },
+  {
+   "title": "Infrastructure changes",
+   "lesson": "Compare desired resources with recorded state before making changes.",
+   "steps": [
+    [
+     "Preview proposed actions",
+     "Plan"
+    ],
+    [
+     "Record managed resource bindings",
+     "State"
+    ],
+    [
+     "Execute approved changes",
+     "Apply"
+    ]
+   ]
+  },
+  {
+   "title": "Ansible roles",
+   "lesson": "Group reusable configuration around a desired state.",
+   "steps": [
+    [
+     "Define hosts",
+     "Inventory"
+    ],
+    [
+     "Bundle reusable tasks",
+     "Role"
+    ],
+    [
+     "React to a change notification",
+     "Handler"
+    ]
+   ]
+  },
+  {
+   "title": "Cloud permissions",
+   "lesson": "Read an access rule as who can do what to which object.",
+   "steps": [
+    [
+     "Who requests access",
+     "Principal"
+    ],
+    [
+     "Requested operation",
+     "Action"
+    ],
+    [
+     "Target object",
+     "Resource"
+    ]
+   ]
+  },
+  {
+   "title": "GitOps reconciliation",
+   "lesson": "Compare live configuration to the desired revision in Git.",
+   "steps": [
+    [
+     "Live differs from desired",
+     "OutOfSync"
+    ],
+    [
+     "Apply desired manifests",
+     "Sync"
+    ],
+    [
+     "Automatically correct live edits",
+     "Self-healing"
+    ]
+   ]
+  },
+  {
+   "title": "Prometheus metrics",
+   "lesson": "Choose a data type based on how a value changes.",
+   "steps": [
+    [
+     "Total completed requests",
+     "Counter"
+    ],
+    [
+     "Currently active workers",
+     "Gauge"
+    ],
+    [
+     "Latency buckets",
+     "Histogram"
+    ]
+   ]
+  },
+  {
+   "title": "Operational alerts",
+   "lesson": "Connect each signal to a decision.",
+   "steps": [
+    [
+     "Show trends at a glance",
+     "Dashboard"
+    ],
+    [
+     "Read one failure event",
+     "Log entry"
+    ],
+    [
+     "Notify the on-call engineer",
+     "Page"
+    ]
+   ]
+  },
+  {
+   "title": "Artifact provenance",
+   "lesson": "Verify contents, origin and components separately.",
+   "steps": [
+    [
+     "Inventory of dependencies",
+     "SBOM"
+    ],
+    [
+     "Check exact file contents",
+     "Digest"
+    ],
+    [
+     "Verify signer using trusted key",
+     "Signature"
+    ]
+   ]
+  },
+  {
+   "title": "Workload hardening",
+   "lesson": "Reduce the permissions and credentials a service carries.",
+   "steps": [
+    [
+     "Control API verbs by role",
+     "RBAC"
+    ],
+    [
+     "Provide credentials at runtime",
+     "Secret manager"
+    ],
+    [
+     "Prevent writes to container root",
+     "Read-only root filesystem"
+    ]
+   ]
+  },
+  {
+   "title": "Release strategies",
+   "lesson": "Decide how users will move to the new revision.",
+   "steps": [
+    [
+     "Test on a small traffic share",
+     "Canary"
+    ],
+    [
+     "Switch between two complete environments",
+     "Blue-green"
+    ],
+    [
+     "Replace replicas in batches",
+     "Rolling update"
+    ]
+   ]
+  },
+  {
+   "title": "Error budgets",
+   "lesson": "Subtract the success objective from 100 percent. Assume 10,000 requests.",
+   "steps": [
+    [
+     "Allowed failures at 99%",
+     "100"
+    ],
+    [
+     "At 99.9%",
+     "10"
+    ],
+    [
+     "At 99.99%",
+     "1"
+    ]
+   ],
+   "example": "At 98% success, 2% can fail. 10,000 × 0.02 = 200 failures."
+  },
+  {
+   "title": "Capacity planning",
+   "lesson": "Each healthy replica handles 50 requests per second. Round up.",
+   "steps": [
+    [
+     "Replicas for 80 requests per second",
+     "2"
+    ],
+    [
+     "For 140 per second",
+     "3"
+    ],
+    [
+     "For 140 with one spare",
+     "4"
+    ]
+   ],
+   "example": "At 210 requests per second, 210 ÷ 50 = 4.2. Round up to 5 workers, or 6 with a spare."
+  },
+  {
+   "title": "Recovery objectives",
+   "lesson": "Distinguish acceptable data loss from time offline.",
+   "steps": [
+    [
+     "Target maximum outage",
+     "RTO"
+    ],
+    [
+     "Acceptable age of recovered data",
+     "RPO"
+    ],
+    [
+     "Evidence of actual recoverability",
+     "Restore drill"
+    ]
+   ]
+  },
+  {
+   "title": "Incident review",
+   "lesson": "Build a factual timeline before assigning follow-up work.",
+   "steps": [
+    [
+     "Reduce immediate impact",
+     "Mitigation"
+    ],
+    [
+     "Identify contributing conditions",
+     "Analysis"
+    ],
+    [
+     "Assign preventive work with a due date",
+     "Action item"
+    ]
+   ]
+  },
+  {
+   "title": "Platform costs",
+   "lesson": "Measure costs at the level a team can influence.",
+   "steps": [
+    [
+     "Assign spend to teams",
+     "Cost allocation"
+    ],
+    [
+     "Match resources to observed usage",
+     "Rightsizing"
+    ],
+    [
+     "Express spend per transaction",
+     "Unit cost"
+    ]
+   ]
+  },
+  {
+   "title": "Release rehearsal",
+   "lesson": "A candidate must pass checks and remain recoverable after launch.",
+   "steps": [
+    [
+     "Prove the build passes requirements",
+     "Quality gate"
+    ],
+    [
+     "Expose only a pilot group",
+     "Canary"
+    ],
+    [
+     "Restore previous release on regression",
+     "Rollback"
+    ]
+   ]
+  }
+ ]
+}</script>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const {key,lang,chapters} = JSON.parse($('#course').textContent);
+const storageKey = 'fieldnotes.v1.' + key;
+const total = chapters.length * 3;
+let high = 0, saved = true;
+try {
+  const n = Number(localStorage.getItem(storageKey));
+  if (Number.isInteger(n) && n >= 0 && n <= total) high = n;
+  localStorage.setItem(storageKey,String(high));
+} catch { saved = false; }
+let position = high, passed = false;
+function status(){
+  $('#save').textContent = saved ? 'Progress saved on this device' : 'Storage unavailable · session only';
+  $('progress').max = total;
+  $('progress').value = high;
+  $('#progress').textContent = Math.floor(high/3) + ' of ' + chapters.length + ' chapters complete · ' + Math.floor(high*100/total) + '%';
+}
+function add(parent,tag,text,cls){
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (cls) node.className = cls;
+  parent.append(node);
+  return node;
+}
+function showMenu(open){
+  $('#list').classList.toggle('open',open);
+  $('#menu').setAttribute('aria-expanded',String(open));
+  if(open) $('nav [aria-current]')?.scrollIntoView({block:'nearest'});
+}
+$('#menu').onclick = () => showMenu(!$('#list').classList.contains('open'));
+function jump(to){
+  if(to > high || to < 0) return;
+  position = to;
+  showMenu(false);
+  render();
+  $('h1').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function sidebar(index){
+  status();
+  const list = $('#list');
+  list.replaceChildren();
+  chapters.forEach((c,i)=>{
+    const item = add(list,'button','');
+    add(item,'span',String(i+1).padStart(2,'0'));
+    add(item,'strong',c.title);
+    item.disabled = i*3 > high;
+    if(i === index) item.setAttribute('aria-current','step');
+    if(i*3+3 <= high) add(item,'i','✓');
+    item.onclick = () => jump(i*3+3 <= high ? i*3 : high);
+  });
+  const active = $('nav [aria-current]');
+  if(active) list.scrollTop = Math.max(0, active.offsetTop-list.offsetTop-90);
+}
+function speak(parent,answer){
+  if(!lang || !window.speechSynthesis) return;
+  const phrase = lang==='zh-CN' ? answer.split(' ')[0] : answer;
+  const btn = add(parent,'button','Listen to the answer','quiet');
+  btn.type='button';
+  btn.id='sound';
+  btn.onclick=()=>{
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(phrase);
+    utterance.lang=lang;
+    utterance.rate=.82;
+    utterance.onerror=()=>{btn.textContent='Voice unavailable on this device';};
+    speechSynthesis.speak(utterance);
+  };
+}
+function feedback(message,error=false){
+  const box = $('#feedback');
+  box.replaceChildren();
+  return add(box,'div',message,error?'note error':'note');
+}
+function render(){
+  passed=false;
+  const index=Math.floor(position/3), step=position%3;
+  sidebar(index);
+  for(const id of ['.steps','#answers','#feedback','#review']) $(id).replaceChildren();
+  const form=$('form'), check=$('#check'), hint=$('#hint'), review=$('#review');
+  form.hidden=position===total;
+  $('#number').textContent = position===total ? 'Course complete' : 'Chapter '+String(index+1).padStart(2,'0')+' / '+chapters.length;
+  if(position===total){
+    $('h1').textContent='You finished DevOps!';
+    $('#lesson').textContent='You completed all '+total+' steps. Choose a chapter to practice again. Your record will stay complete.';
+    $('#task').textContent='Review';
+    $('#question').textContent='Can you explain the final problem without notes?';
+    add(review,'button','Practice the final chapter','primary').onclick=()=>jump(total-3);
+    return;
+  }
+  const chapter=chapters[index], pairs=chapter.steps;
+  const [question,answer]=pairs[step];
+  const numberText = text => text.replace('−','-');
+  const numeric=pairs.every(p=>/^-?\d+(\.\d+)?$/.test(numberText(p[1])));
+  $('h1').textContent=chapter.title;
+  $('#lesson').textContent=chapter.lesson;
+  for(let i=0;i<3;i++) add($('.steps'),'div',i<step?'✓ Passed':'Step '+(i+1),i===step?'current':i<step?'done':'');
+  $('#task').textContent=numeric?'Calculate · enter a number':'Choose one answer';
+  $('#question').textContent=question;
+  const choices=$('#answers');
+  if(numeric){
+    const field=add(choices,'input','');
+    field.type='text'; field.inputMode='decimal'; field.name='answer';
+    field.setAttribute('aria-label','Numeric answer');
+    field.placeholder='Your answer';
+  } else {
+    const order=[0,1,2];
+    for(let i=2;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    for(const i of order){
+      const label=add(choices,'label','');
+      const radio=add(label,'input','');
+      radio.type='radio';radio.name='answer';radio.value=pairs[i][1];
+      add(label,'span',pairs[i][1]);
+    }
+  }
+  if(step){
+    const details=add(review,'details','');
+    add(details,'summary','Review earlier answers');
+    pairs.slice(0,step).forEach(([q,a])=>add(details,'p',q+' → '+a));
+  }
+  hint.hidden=false;
+  hint.textContent=numeric?'Show worked example':'Show a hint';
+  let guided=false;
+  check.textContent='Check answer →';
+  hint.onclick=()=>{
+    if(passed) return;
+    if(!guided){
+      guided=true;
+      hint.textContent='Show solution';
+      if(numeric){
+        feedback(chapter.example || chapter.lesson);
+      } else {
+        const [other,option]=pairs[(step+2)%3];
+        feedback('Rule out “'+option+'”. It fits “'+other+'”. Compare that with the current task.');
+      }
+      return;
+    }
+    const box=feedback('Study this match, then enter it yourself. '+question+' → '+answer);
+    speak(box,answer);
+  };
+  form.onsubmit=event=>{
+    event.preventDefault();
+    if(passed){
+      jump(position+1);
+      return;
+    }
+    const value=String(new FormData(form).get('answer')||'').trim();
+    if(!value){feedback(numeric?'Enter a number first.':'Choose an answer first.',true);return;}
+    const correct=numeric ? /^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(numberText(value)) && Number(numberText(value))===Number(numberText(answer)) : value===answer;
+    if(!correct){
+      const match=pairs.find(p=>p[1]===value);
+      feedback(match ? 'Try again. “'+value+'” matches “'+match[0]+'”. Look for the difference.' : 'Try again. Check the numbers and units. '+chapter.lesson,true);
+      return;
+    }
+    passed=true;
+    choices.querySelectorAll('input').forEach(input=>input.disabled=true);
+    hint.hidden=true;
+    const box=feedback('Correct! '+question+' → '+answer);
+    speak(box,answer);
+    if(position===high){
+      high++;
+      try {localStorage.setItem(storageKey,String(high));} catch {saved=false;}
+    }
+    sidebar(index);
+    $('.steps').children[step].textContent='✓ Passed';
+    check.textContent=position+1===total?'Finish course →':step===2?'Next chapter →':'Next step →';
+    if(step===2 && high>position+1){
+      const resume=add(review,'button','Return to saved progress','quiet');
+      resume.onclick=()=>jump(high);
+    }
+    check.focus({preventScroll:true});
+  };
+}
+render();
+</script></body></html>

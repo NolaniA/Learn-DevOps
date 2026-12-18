@@ -1,0 +1,32 @@
+Delivery lifecycle|Trace a change from source to users and back to the team.|Record change history~Version control|Check changes automatically on integration~CI|Measure production behavior~Monitoring
+Working directories|Resolve relative paths from the current directory.|Show current path~pwd|List hidden entries~ls -a|Move up one directory~cd ..
+Process access|Check who owns a running service and which files it can use.|Display identity~id|List processes~ps -ef|Inspect file permissions~ls -l
+Request lifecycle|Resolve the host, establish a secure channel, then request a resource.|Find host address~DNS|Verify server certificate~TLS|Return status 200~HTTP
+Git collaboration|Keep work isolated and review changes before integration.|Isolate a line of development~Branch|Record a snapshot~Commit|Request review before merging~Pull request
+Bash parameters|Practice with script.sh red blue. Positional parameters start at one.|Value of $1~red|Value of $2~blue|Value of $#~2
+Configuration types|Preserve types when reading JSON in Python.|{"port":80}~dict|["dev","prod"]~list|true~bool
+Image builds|Trace instructions through packaging and execution.|Build instructions~Dockerfile|Packaged filesystem layers~Image|Running instance~Container
+Compose services|Read the top-level keys in a Compose project.|Declare application processes~services|Declare persistent stores~volumes|Declare connectivity groups~networks
+GitHub Actions|Read a workflow from its trigger down to individual commands.|Declare triggering events~on|Group work by execution environment~jobs|List actions inside a job~steps
+Jenkins pipelines|Organize checks so a failed test prevents release.|Select execution environment~agent|Name a phase of work~stage|Run cleanup after execution~post
+Artifact promotion|Build once and promote the verified output.|Identify exact bytes~Digest|Store packages~Artifact repository|Describe user-visible changes~Release notes
+Proxy routing|A proxy can route, balance and check destinations.|Send /api to backend~Path routing|Rotate requests evenly~Round robin|Exclude failed instances~Health check
+Kubernetes workloads|Trace desired replicas to running units and a stable endpoint.|Run tightly coupled containers~Pod|Manage rolling replica updates~Deployment|Provide stable discovery~Service
+Pod probes|Separate slow initialization, traffic eligibility and recovery.|Allow initial boot time~Startup|Decide whether to receive traffic~Readiness|Detect a stuck process for restart~Liveness
+Pod troubleshooting|Read the observed state before changing configuration.|Cannot fetch container image~ImagePullBackOff|Repeated crashes with retry delay~CrashLoopBackOff|Exceeded memory allocation and killed~OOMKilled
+Helm packaging|Templates combine reusable definitions with environment values.|Package metadata~Chart.yaml|Default settings~values.yaml|Manifest source files~templates/
+Infrastructure changes|Compare desired resources with recorded state before making changes.|Preview proposed actions~Plan|Record managed resource bindings~State|Execute approved changes~Apply
+Ansible roles|Group reusable configuration around a desired state.|Define hosts~Inventory|Bundle reusable tasks~Role|React to a change notification~Handler
+Cloud permissions|Read an access rule as who can do what to which object.|Who requests access~Principal|Requested operation~Action|Target object~Resource
+GitOps reconciliation|Compare live configuration to the desired revision in Git.|Live differs from desired~OutOfSync|Apply desired manifests~Sync|Automatically correct live edits~Self-healing
+Prometheus metrics|Choose a data type based on how a value changes.|Total completed requests~Counter|Currently active workers~Gauge|Latency buckets~Histogram
+Operational alerts|Connect each signal to a decision.|Show trends at a glance~Dashboard|Read one failure event~Log entry|Notify the on-call engineer~Page
+Artifact provenance|Verify contents, origin and components separately.|Inventory of dependencies~SBOM|Check exact file contents~Digest|Verify signer using trusted key~Signature
+Workload hardening|Reduce the permissions and credentials a service carries.|Control API verbs by role~RBAC|Provide credentials at runtime~Secret manager|Prevent writes to container root~Read-only root filesystem
+Release strategies|Decide how users will move to the new revision.|Test on a small traffic share~Canary|Switch between two complete environments~Blue-green|Replace replicas in batches~Rolling update
+Error budgets|Subtract the success objective from 100 percent. Assume 10,000 requests.|Allowed failures at 99%~100|At 99.9%~10|At 99.99%~1
+Capacity planning|Each healthy replica handles 50 requests per second. Round up.|Replicas for 80 requests per second~2|For 140 per second~3|For 140 with one spare~4
+Recovery objectives|Distinguish acceptable data loss from time offline.|Target maximum outage~RTO|Acceptable age of recovered data~RPO|Evidence of actual recoverability~Restore drill
+Incident review|Build a factual timeline before assigning follow-up work.|Reduce immediate impact~Mitigation|Identify contributing conditions~Analysis|Assign preventive work with a due date~Action item
+Platform costs|Measure costs at the level a team can influence.|Assign spend to teams~Cost allocation|Match resources to observed usage~Rightsizing|Express spend per transaction~Unit cost
+Release rehearsal|A candidate must pass checks and remain recoverable after launch.|Prove the build passes requirements~Quality gate|Expose only a pilot group~Canary|Restore previous release on regression~Rollback

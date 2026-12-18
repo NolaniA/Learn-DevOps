@@ -1,5 +1,8 @@
 # DevOps Engineer — Zero to Hero
 
+> **[Open the English interactive course](Learn.html)**
+> Download the HTML file and open it in your browser. Each of the 32 chapters has three checked steps. Progress stays in this browser when local storage is available. The original course is documented below.
+
 Local-first interactive learning platform (ภาษาไทย / English technical terms). 5 levels, 32 lessons, 64 practical steps and 64 multiple-choice questions. This is a practical starting curriculum, not a professional certification or a guarantee of production expertise.
 
 ## Quick start — v1.1 (one-click Windows launcher)
